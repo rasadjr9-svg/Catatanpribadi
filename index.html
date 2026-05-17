@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>C1 Mod | Task + Habit + Finance Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: radial-gradient(circle at 20% 30%, #0A0C15, #020408);
+            font-family: 'Inter', sans-serif;
+            padding: 1rem;
+            color: #E2E8F0;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .glass-header {
+            background: rgba(15,25,45,0.75);
+            backdrop-filter: blur(20px);
+            border-radius: 2rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(0,245,255,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .logo { font-size: 1.4rem; font-weight: 800; background: linear-gradient(135deg, #00F5FF, #A855F7); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .date-badge { background: rgba(0,0,0,0.5); padding: 0.5rem 1rem; border-radius: 2rem; font-size: 0.8rem; }
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .stat-card {
+            background: rgba(12,18,28,0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 1.5rem;
+            padding: 0.8rem;
+            text-align: center;
+            border: 1px solid rgba(0,255,255,0.15);
+        }
+        .stat-number { font-size: 1.6rem; font-weight: 800; color: #00F5FF; }
+        .split-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.2rem;
+        }
+        .glass-card {
+            background: rgba(12,18,28,0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 1.5rem;
+            border: 1px solid rgba(0,255,255,0.15);
+            padding: 1rem;
+        }
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            border-left: 3px solid #00F5FF;
+            padding-left: 0.7rem;
+        }
+        .add-task, .add-habit, .add-finance {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        input, select {
+            background: #0A0F1A;
+            border: 1px solid #2A3A55;
+            border-radius: 2rem;
+            padding: 0.5rem 1rem;
+            color: white;
+            flex: 1;
+        }
+        button {
+            background: linear-gradient(95deg, #00C6FF, #0072FF);
+            border: none;
+            border-radius: 2rem;
+            padding: 0.5rem 1rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+        }
+        .task-list, .habit-list, .finance-list {
+            max-height: 280px;
+            overflow-y: auto;
+        }
+        .task-item, .habit-item, .finance-item {
+            background: rgba(0,0,0,0.3);
+            border-radius: 1rem;
+            padding: 0.5rem 0.8rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .task-done { opacity: 0.6; text-decoration: line-through; }
+        .streak { font-size: 0.7rem; background: #1E2A3A; border-radius: 2rem; padding: 0.2rem 0.6rem; }
+        .income { color: #10b981; }
+        .expense { color: #ef4444; }
+        .quote-area {
+            margin-top: 0.8rem;
+            text-align: center;
+            background: rgba(0,245,255,0.05);
+            padding: 0.6rem;
+            border-radius: 1rem;
+            font-style: italic;
+            font-size: 0.75rem;
+        }
+        .del-btn, .check-btn, .edit-btn { background: none; padding: 0.2rem 0.5rem; font-size: 0.7rem; margin-left: 0.2rem; }
+        .check-btn { background: #10b981; }
+        .del-btn { background: #ef4444; }
+        .edit-btn { background: #f59e0b; }
+        @media (max-width: 800px) { .split-grid { grid-template-columns: 1fr; } }
+        footer { text-align: center; margin-top: 1.5rem; font-size: 0.7rem; color: #4A6A8A; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="glass-header">
+        <div class="logo"><i class="fas fa-brain"></i> C1 MOD • SMART SUITE</div>
+        <div class="date-badge" id="currentDate"></div>
+    </div>
+    
+    <div class="stats-row">
+        <div class="stat-card"><div class="stat-number" id="totalTaskCount">0</div><div>📋 Tugas</div></div>
+        <div class="stat-card"><div class="stat-number" id="doneTaskCount">0</div><div>✅ Selesai</div></div>
+        <div class="stat-card"><div class="stat-number" id="habitStreakMax">0</div><div>🔥 Streak</div></div>
+        <div class="stat-card"><div class="stat-number" id="totalBalance">0</div><div>💰 Saldo</div></div>
+        <div class="stat-card"><div class="stat-number" id="totalExpense">0</div><div>📉 Pengeluaran</div></div>
+    </div>
+    
+    <div class="split-grid">
+        <!-- TASK MANAGER -->
+        <div class="glass-card">
+            <div class="card-title"><i class="fas fa-list-check"></i> Task Manager</div>
+            <div class="add-task">
+                <input type="text" id="taskName" placeholder="Nama tugas...">
+                <input type="date" id="taskDeadline">
+                <select id="taskPriority"><option value="Rendah">🔵 Rendah</option><option value="Sedang">🟠 Sedang</option><option value="Tinggi">🔴 Tinggi</option></select>
+                <button id="addTaskBtn"><i class="fas fa-plus"></i> Tambah</button>
+            </div>
+            <div id="taskListContainer" class="task-list"></div>
+        </div>
+        
+        <!-- HABIT TRACKER -->
+        <div class="glass-card">
+            <div class="card-title"><i class="fas fa-fire"></i> Habit Tracker</div>
+            <div class="add-habit">
+                <input type="text" id="habitName" placeholder="Misal: Olahraga, baca...">
+                <button id="addHabitBtn"><i class="fas fa-plus"></i> Tambah</button>
+            </div>
+            <div id="habitListContainer" class="habit-list"></div>
+        </div>
+        
+        <!-- FINANCE MANAGER -->
+        <div class="glass-card">
+            <div class="card-title"><i class="fas fa-wallet"></i> Keuangan Pribadi</div>
+            <div class="add-finance">
+                <input type="text" id="financeDesc" placeholder="Keterangan (makan, bensin, gaji)">
+                <input type="number" id="financeAmount" placeholder="Jumlah (Rp)">
+                <select id="financeType">
+                    <option value="income">💵 Pemasukan</option>
+                    <option value="expense">💸 Pengeluaran</option>
+                </select>
+                <button id="addFinanceBtn"><i class="fas fa-plus"></i> Tambah</button>
+            </div>
+            <div id="financeListContainer" class="finance-list"></div>
+            <div class="quote-area" id="financeAdvice">💰 Atur keuangan: catat setiap pemasukan & pengeluaran.</div>
+        </div>
+    </div>
+    
+    <div class="quote-area" id="quoteBox">✨ “Konsistensi kecil setiap hari membawa hasil besar.”</div>
+    <footer><i class="fas fa-database"></i> Data tersimpan otomatis di HP (LocalStorage)</footer>
+</div>
+
+<script>
+    // ========== DATA ==========
+    let tasks = [];
+    let habits = [];
+    let finances = []; // {desc, amount, type, date}
+    
+    function loadData() {
+        if (localStorage.getItem('c1_tasks')) tasks = JSON.parse(localStorage.getItem('c1_tasks'));
+        if (localStorage.getItem('c1_habits')) habits = JSON.parse(localStorage.getItem('c1_habits'));
+        if (localStorage.getItem('c1_finances')) finances = JSON.parse(localStorage.getItem('c1_finances'));
+        else finances = [];
+        renderAll();
+    }
+    function saveTasks() { localStorage.setItem('c1_tasks', JSON.stringify(tasks)); }
+    function saveHabits() { localStorage.setItem('c1_habits', JSON.stringify(habits)); }
+    function saveFinances() { localStorage.setItem('c1_finances', JSON.stringify(finances)); }
+    
+    // RENDER SEMUA
+    function renderAll() {
+        renderTasks();
+        renderHabits();
+        renderFinances();
+        updateStats();
+    }
+    
+    // TASK
+    function renderTasks() {
+        let container = document.getElementById('taskListContainer');
+        if (tasks.length === 0) { container.innerHTML = '<div style="text-align:center; color:#7E95B5;">✨ Tidak ada tugas</div>'; return; }
+        let html = '';
+        tasks.forEach((t, idx) => {
+            let doneClass = t.done ? 'task-done' : '';
+            let priorityColor = t.priority === 'Tinggi' ? '#FF6B6B' : (t.priority === 'Sedang' ? '#FBBF24' : '#10B981');
+            html += `<div class="task-item ${doneClass}" style="border-left: 4px solid ${priorityColor};">
+                        <div><strong>${escapeHtml(t.name)}</strong><br><small>📅 ${t.deadline || 'no deadline'} • 🏷️ ${t.priority}</small></div>
+                        <div>
+                            <button class="check-btn" data-idx="${idx}" data-action="toggle"><i class="fas fa-check"></i></button>
+                            <button class="del-btn" data-idx="${idx}" data-action="delete"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>`;
+        });
+        container.innerHTML = html;
+        attachTaskEvents();
+    }
+    function attachTaskEvents() {
+        document.querySelectorAll('.check-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => { let i = btn.getAttribute('data-idx'); tasks[i].done = !tasks[i].done; saveTasks(); renderAll(); });
+        });
+        document.querySelectorAll('.del-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => { let i = btn.getAttribute('data-idx'); tasks.splice(i,1); saveTasks(); renderAll(); });
+        });
+    }
+    
+    // HABIT
+    function renderHabits() {
+        let container = document.getElementById('habitListContainer');
+        if (habits.length === 0) { container.innerHTML = '<div style="text-align:center; color:#7E95B5;">➕ Tambah kebiasaan baik</div>'; return; }
+        let html = '';
+        habits.forEach((h, idx) => {
+            html += `<div class="habit-item">
+                        <div><i class="fas fa-repeat"></i> ${escapeHtml(h.name)} <span class="streak">🔥 streak ${h.streak || 0}</span></div>
+                        <div>
+                            <button class="check-habit" data-idx="${idx}"><i class="fas fa-calendar-check"></i> Done</button>
+                            <button class="del-habit" data-idx="${idx}"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>`;
+        });
+        container.innerHTML = html;
+        document.querySelectorAll('.check-habit').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                let i = btn.getAttribute('data-idx');
+                const today = new Date().toISOString().split('T')[0];
+                if (habits[i].lastChecked === today) { alert("✅ Hari ini sudah diceklis!"); return; }
+                let newStreak = (habits[i].streak || 0) + 1;
+                if (habits[i].lastChecked) {
+                    const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+                    if (habits[i].lastChecked !== yesterday.toISOString().split('T')[0]) newStreak = 1;
+                }
+                habits[i].streak = newStreak;
+                habits[i].lastChecked = today;
+                saveHabits();
+                renderAll();
+            });
+        });
+        document.querySelectorAll('.del-habit').forEach(btn => {
+            btn.addEventListener('click', (e) => { let i = btn.getAttribute('data-idx'); habits.splice(i,1); saveHabits(); renderAll(); });
+        });
+    }
+    
+    // FINANCE
+    function renderFinances() {
+        let container = document.getElementById('financeListContainer');
+        if (finances.length === 0) { container.innerHTML = '<div style="text-align:center; color:#7E95B5;">💸 Catat pemasukan/pengeluaran</div>'; return; }
+        let html = '';
+        finances.slice().reverse().forEach((f, idx) => {
+            let amountFormatted = f.amount.toLocaleString();
+            let classType = f.type === 'income' ? 'income' : 'expense';
+            let sign = f.type === 'income' ? '+ Rp ' : '- Rp ';
+            html += `<div class="finance-item ${classType}">
+                        <div><strong>${escapeHtml(f.desc)}</strong><br><small>📅 ${f.date || '-'}</small></div>
+                        <div class="${classType}" style="font-weight:bold;">${sign}${amountFormatted}</div>
+                        <div><button class="del-finance" data-idx="${idx}"><i class="fas fa-trash"></i></button></div>
+                    </div>`;
+        });
+        container.innerHTML = html;
+        document.querySelectorAll('.del-finance').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                let idx = btn.getAttribute('data-idx');
+                let realIdx = finances.length - 1 - idx;
+                finances.splice(realIdx, 1);
+                saveFinances();
+                renderAll();
+            });
+        });
+    }
+    
+    // STATISTIK + SALDO
+    function updateStats() {
+        let totalTasks = tasks.length;
+        let doneTasks = tasks.filter(t => t.done).length;
+        let maxStreak = Math.max(0, ...habits.map(h => h.streak || 0));
+        let totalIncome = finances.filter(f => f.type === 'income').reduce((a,b) => a + b.amount, 0);
+        let totalExpenseSum = finances.filter(f => f.type === 'expense').reduce((a,b) => a + b.amount, 0);
+        let balance = totalIncome - totalExpenseSum;
+        document.getElementById('totalTaskCount').innerText = totalTasks;
+        document.getElementById('doneTaskCount').innerText = doneTasks;
+        document.getElementById('habitStreakMax').innerText = maxStreak;
+        document.getElementById('totalBalance').innerText = 'Rp ' + balance.toLocaleString();
+        document.getElementById('totalExpense').innerText = 'Rp ' + totalExpenseSum.toLocaleString();
+        
+        let advice = '';
+        if (balance < 0) advice = '⚠️ Pengeluaran lebih besar! Coba kurangi.';
+        else if (balance < 100000) advice = '💡 Mulai sisihkan 10% untuk tabungan.';
+        else advice = '✅ Keuangan sehat. Pertahankan!';
+        document.getElementById('financeAdvice').innerHTML = `💰 ${advice}`;
+        
+        let quotes = ["🔥 Produktif hari ini!", "⭐ Jaga streak habit", "📌 Fokus prioritas", "💪 Sedikit progress lebih baik"];
+        document.getElementById('quoteBox').innerHTML = `✨ "${quotes[Math.floor(Math.random() * quotes.length)]}"`;
+    }
+    
+    // ADD TASK
+    document.getElementById('addTaskBtn').addEventListener('click', () => {
+        let name = document.getElementById('taskName').value.trim();
+        if (!name) { alert("Nama tugas?"); return; }
+        tasks.push({ name, deadline: document.getElementById('taskDeadline').value, priority: document.getElementById('taskPriority').value, done: false });
+        saveTasks(); renderAll();
+        document.getElementById('taskName').value = '';
+    });
+    
+    // ADD HABIT
+    document.getElementById('addHabitBtn').addEventListener('click', () => {
+        let name = document.getElementById('habitName').value.trim();
+        if (!name) { alert("Nama habit?"); return; }
+        habits.push({ name, streak: 0, lastChecked: null });
+        saveHabits(); renderAll();
+        document.getElementById('habitName').value = '';
+    });
+    
+    // ADD FINANCE
+    document.getElementById('addFinanceBtn').addEventListener('click', () => {
+        let desc = document.getElementById('financeDesc').value.trim();
+        let amount = parseFloat(document.getElementById('financeAmount').value);
+        let type = document.getElementById('financeType').value;
+        if (!desc || isNaN(amount) || amount <= 0) { alert("Isi keterangan & jumlah yang valid"); return; }
+        let today = new Date().toISOString().split('T')[0];
+        finances.push({ desc, amount, type, date: today });
+        saveFinances(); renderAll();
+        document.getElementById('financeDesc').value = '';
+        document.getElementById('financeAmount').value = '';
+    });
+    
+    function displayDate() {
+        let now = new Date();
+        document.getElementById('currentDate').innerHTML = `<i class="far fa-calendar-alt"></i> ${now.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`;
+    }
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, (m) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m])); }
+    
+    loadData();
+    displayDate();
+</script>
+</body>
+</html>
